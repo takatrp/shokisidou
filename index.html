@@ -1,0 +1,1908 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>初期指導 標準化ツール（完全版 / ローカル運用）</title>
+  <style>
+    :root{
+      --bg:#0b1220;
+      --panel:#0f1a2e;
+      --panel2:#111f36;
+      --text:#e9eefc;
+      --muted:#a9b6d4;
+      --line:rgba(255,255,255,.10);
+      --accent:#4f8cff;
+      --good:#3ddc97;
+      --warn:#ffcc66;
+      --bad:#ff6b6b;
+      --chip:#1b2b4a;
+      --shadow:0 12px 30px rgba(0,0,0,.35);
+      --radius:14px;
+      --radius2:18px;
+      --font: ui-sans-serif, system-ui, -apple-system, "Segoe UI", "Hiragino Kaku Gothic ProN", "Meiryo", Arial, sans-serif;
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{
+      margin:0;
+      font-family:var(--font);
+      color:var(--text);
+      background:
+        radial-gradient(1200px 600px at 20% 0%, rgba(79,140,255,.18), transparent 60%),
+        radial-gradient(900px 500px at 80% 10%, rgba(61,220,151,.10), transparent 60%),
+        linear-gradient(180deg, #071024, #050a14 60%, #04070f);
+    }
+    a{color:inherit}
+    button, input, select, textarea{font-family:inherit}
+    .app{
+      display:grid;
+      grid-template-columns: 320px 1fr;
+      height:100vh;
+      gap:14px;
+      padding:14px;
+    }
+    .card{
+      background:linear-gradient(180deg, rgba(255,255,255,.05), rgba(255,255,255,.03));
+      border:1px solid var(--line);
+      border-radius:var(--radius2);
+      box-shadow:var(--shadow);
+      overflow:hidden;
+    }
+    .sidebar{
+      display:flex;
+      flex-direction:column;
+      min-width:280px;
+    }
+    .sideHeader{
+      padding:14px 14px 10px;
+      border-bottom:1px solid var(--line);
+      background:linear-gradient(180deg, rgba(255,255,255,.06), rgba(255,255,255,.02));
+    }
+    .brand{
+      display:flex; align-items:center; justify-content:space-between; gap:10px;
+    }
+    .brand h1{
+      font-size:14px; margin:0; letter-spacing:.3px; line-height:1.2;
+    }
+    .brand .badge{
+      font-size:12px;
+      padding:6px 10px;
+      border-radius:999px;
+      background:rgba(79,140,255,.18);
+      border:1px solid rgba(79,140,255,.35);
+      color:#dbe7ff;
+      white-space:nowrap;
+    }
+    .sideBody{
+      padding:12px 12px 10px;
+      display:flex;
+      flex-direction:column;
+      gap:10px;
+      min-height:0;
+      flex:1;
+    }
+    .row{display:flex; gap:8px; align-items:center}
+    .row > *{flex:1}
+    .btn{
+      cursor:pointer;
+      border:1px solid var(--line);
+      background:rgba(255,255,255,.04);
+      color:var(--text);
+      padding:10px 10px;
+      border-radius:12px;
+      font-weight:600;
+      transition:.12s ease;
+      user-select:none;
+    }
+    .btn:hover{transform:translateY(-1px); border-color:rgba(255,255,255,.18); background:rgba(255,255,255,.06)}
+    .btn:active{transform:translateY(0)}
+    .btnPrimary{
+      background:linear-gradient(180deg, rgba(79,140,255,.35), rgba(79,140,255,.18));
+      border-color:rgba(79,140,255,.45);
+    }
+    .btnDanger{
+      background:linear-gradient(180deg, rgba(255,107,107,.25), rgba(255,107,107,.12));
+      border-color:rgba(255,107,107,.35);
+    }
+    .btnGhost{
+      background:transparent;
+    }
+    .btnSmall{
+      padding:8px 10px;
+      border-radius:10px;
+      font-weight:600;
+      font-size:12px;
+      white-space:nowrap;
+      flex:0 0 auto;
+    }
+    .input, .select, .textarea{
+      width:100%;
+      border:1px solid var(--line);
+      background:rgba(255,255,255,.03);
+      color:var(--text);
+      padding:10px 10px;
+      border-radius:12px;
+      outline:none;
+    }
+    .input::placeholder, .textarea::placeholder{color:rgba(233,238,252,.45)}
+    .textarea{min-height:72px; resize:vertical}
+    .hint{
+      font-size:12px;
+      color:var(--muted);
+      line-height:1.35;
+    }
+    .clientList{
+      display:flex;
+      flex-direction:column;
+      gap:8px;
+      overflow:auto;
+      padding-right:4px;
+      min-height:0;
+      flex:1;
+    }
+    .clientItem{
+      display:flex;
+      gap:10px;
+      align-items:flex-start;
+      padding:10px 10px;
+      border-radius:14px;
+      border:1px solid var(--line);
+      background:rgba(17,31,54,.55);
+      cursor:pointer;
+      transition:.12s ease;
+    }
+    .clientItem:hover{border-color:rgba(255,255,255,.18); transform:translateY(-1px)}
+    .clientItem.active{
+      border-color:rgba(79,140,255,.55);
+      background:linear-gradient(180deg, rgba(79,140,255,.22), rgba(17,31,54,.62));
+    }
+    .clientMeta{
+      min-width:0;
+      flex:1;
+    }
+    .clientName{
+      font-weight:800;
+      font-size:13px;
+      margin:0 0 2px;
+      line-height:1.25;
+      word-break:break-word;
+    }
+    .clientSub{
+      margin:0;
+      color:var(--muted);
+      font-size:12px;
+      display:flex;
+      gap:8px;
+      flex-wrap:wrap;
+    }
+    .chip{
+      display:inline-flex;
+      align-items:center;
+      gap:6px;
+      padding:4px 8px;
+      border-radius:999px;
+      background:rgba(255,255,255,.04);
+      border:1px solid var(--line);
+      font-size:12px;
+      color:#d9e3ff;
+      white-space:nowrap;
+    }
+    .divider{height:1px;background:var(--line); margin:4px 0}
+    .main{
+      display:flex;
+      flex-direction:column;
+      min-height:0;
+    }
+    .topbar{
+      padding:12px 14px;
+      border-bottom:1px solid var(--line);
+      background:linear-gradient(180deg, rgba(255,255,255,.06), rgba(255,255,255,.02));
+      display:flex;
+      gap:10px;
+      align-items:center;
+      flex-wrap:wrap;
+    }
+    .topbar .titleBox{
+      min-width:240px;
+      flex:1;
+      display:flex;
+      flex-direction:column;
+      gap:2px;
+    }
+    .topbar h2{
+      margin:0;
+      font-size:14px;
+      letter-spacing:.2px;
+      line-height:1.25;
+    }
+    .topbar .subline{
+      margin:0;
+      color:var(--muted);
+      font-size:12px;
+      display:flex;
+      gap:8px;
+      flex-wrap:wrap;
+      align-items:center;
+    }
+    .grow{flex:1}
+    .tabs{
+      display:flex;
+      gap:8px;
+      padding:10px 14px 0;
+      overflow:auto;
+      scrollbar-width:thin;
+    }
+    .tab{
+      flex:0 0 auto;
+      cursor:pointer;
+      padding:9px 12px;
+      border-radius:999px;
+      border:1px solid var(--line);
+      background:rgba(255,255,255,.03);
+      color:var(--text);
+      font-weight:700;
+      font-size:12px;
+      transition:.12s ease;
+      user-select:none;
+      white-space:nowrap;
+    }
+    .tab:hover{transform:translateY(-1px); border-color:rgba(255,255,255,.18)}
+    .tab.active{
+      border-color:rgba(79,140,255,.55);
+      background:rgba(79,140,255,.18);
+    }
+    .content{
+      padding:12px 14px 14px;
+      overflow:auto;
+      min-height:0;
+      flex:1;
+    }
+    .panel{
+      border:1px solid var(--line);
+      background:rgba(17,31,54,.52);
+      border-radius:var(--radius2);
+      padding:12px;
+    }
+    .grid2{
+      display:grid;
+      grid-template-columns: 1fr 1fr;
+      gap:12px;
+    }
+    .grid3{
+      display:grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap:12px;
+    }
+    .kpi{
+      padding:12px;
+      border-radius:var(--radius2);
+      border:1px solid var(--line);
+      background:rgba(255,255,255,.03);
+    }
+    .kpi .label{color:var(--muted); font-size:12px; margin:0 0 6px}
+    .kpi .value{font-size:22px; font-weight:900; margin:0}
+    .kpi .sub{color:var(--muted); font-size:12px; margin:6px 0 0}
+    .progressBar{
+      height:10px;
+      border-radius:999px;
+      background:rgba(255,255,255,.06);
+      border:1px solid var(--line);
+      overflow:hidden;
+    }
+    .progressFill{
+      height:100%;
+      width:0%;
+      background:linear-gradient(90deg, rgba(79,140,255,.95), rgba(61,220,151,.85));
+      transition:width .18s ease;
+    }
+    .toolbar{
+      display:flex;
+      gap:8px;
+      flex-wrap:wrap;
+      align-items:center;
+      margin:10px 0 0;
+    }
+    .toolbar .input, .toolbar .select{
+      padding:9px 10px;
+      border-radius:12px;
+      font-size:13px;
+    }
+    .sheetHeader{
+      display:flex;
+      align-items:flex-start;
+      justify-content:space-between;
+      gap:12px;
+      flex-wrap:wrap;
+      margin-bottom:10px;
+    }
+    .sheetHeader h3{
+      margin:0;
+      font-size:14px;
+      line-height:1.3;
+      letter-spacing:.2px;
+    }
+    .sheetHeader .meta{
+      color:var(--muted);
+      font-size:12px;
+      margin-top:2px;
+      display:flex;
+      gap:8px;
+      flex-wrap:wrap;
+      align-items:center;
+    }
+    table{
+      width:100%;
+      border-collapse:separate;
+      border-spacing:0;
+      overflow:hidden;
+      border:1px solid var(--line);
+      border-radius:var(--radius2);
+      background:rgba(255,255,255,.02);
+    }
+    thead th{
+      text-align:left;
+      font-size:12px;
+      padding:10px 10px;
+      color:#dce6ff;
+      background:rgba(255,255,255,.04);
+      border-bottom:1px solid var(--line);
+      position:sticky;
+      top:0;
+      z-index:5;
+    }
+    tbody td{
+      padding:10px 10px;
+      border-bottom:1px solid rgba(255,255,255,.06);
+      vertical-align:top;
+      font-size:13px;
+    }
+    tbody tr:hover td{background:rgba(255,255,255,.02)}
+    tbody tr:last-child td{border-bottom:none}
+    .colStatus{min-width:132px; width:132px}
+    .colDate{min-width:130px; width:130px}
+    .colRef{min-width:90px; width:90px}
+    .colMemo{min-width:260px}
+    .miniInput{
+      width:100%;
+      border:1px solid var(--line);
+      background:rgba(255,255,255,.03);
+      color:var(--text);
+      border-radius:10px;
+      padding:8px 8px;
+      outline:none;
+      font-size:13px;
+    }
+    .miniSelect{
+      width:100%;
+      border:1px solid var(--line);
+      background:rgba(255,255,255,.03);
+      color:var(--text);
+      border-radius:10px;
+      padding:8px 8px;
+      outline:none;
+      font-weight:700;
+      font-size:13px;
+    }
+    .miniTextarea{
+      width:100%;
+      border:1px solid var(--line);
+      background:rgba(255,255,255,.03);
+      color:var(--text);
+      border-radius:10px;
+      padding:8px 8px;
+      outline:none;
+      font-size:13px;
+      min-height:56px;
+      resize:vertical;
+    }
+    .noteRow td{
+      color:rgba(233,238,252,.82);
+      background:rgba(255,255,255,.03);
+      font-size:12.5px;
+    }
+    .noteBadge{
+      display:inline-flex;
+      align-items:center;
+      gap:6px;
+      padding:4px 8px;
+      border-radius:999px;
+      border:1px solid rgba(255,255,255,.14);
+      background:rgba(255,255,255,.03);
+      font-weight:800;
+      font-size:12px;
+      margin-right:8px;
+    }
+    .statusChip{
+      display:inline-flex;
+      align-items:center;
+      justify-content:center;
+      min-width:82px;
+      padding:5px 10px;
+      border-radius:999px;
+      border:1px solid var(--line);
+      background:rgba(255,255,255,.03);
+      font-weight:900;
+      font-size:12px;
+      letter-spacing:.2px;
+    }
+    .sTodo{border-color:rgba(255,255,255,.14); color:#dbe6ff}
+    .sDoing{border-color:rgba(255,204,102,.35); background:rgba(255,204,102,.10); color:#ffe3a6}
+    .sDone{border-color:rgba(61,220,151,.35); background:rgba(61,220,151,.10); color:#bff3dd}
+    .sNa{border-color:rgba(169,182,212,.28); background:rgba(169,182,212,.07); color:#cbd6f2}
+    .sectionHeader{
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:10px;
+      margin:16px 0 8px;
+      padding:10px 12px;
+      border-radius:14px;
+      border:1px solid var(--line);
+      background:rgba(255,255,255,.03);
+    }
+    .sectionHeader .left{
+      display:flex;
+      flex-direction:column;
+      gap:4px;
+      min-width:0;
+      flex:1;
+    }
+    .sectionHeader .secTitle{
+      font-weight:900;
+      font-size:13px;
+      margin:0;
+      line-height:1.25;
+      word-break:break-word;
+    }
+    .sectionHeader .secMeta{
+      color:var(--muted);
+      font-size:12px;
+      margin:0;
+      display:flex;
+      gap:8px;
+      flex-wrap:wrap;
+      align-items:center;
+    }
+    .sectionHeader .right{
+      display:flex;
+      gap:8px;
+      flex-wrap:wrap;
+      align-items:center;
+      justify-content:flex-end;
+    }
+    .emptyState{
+      padding:18px;
+      border:1px dashed rgba(255,255,255,.22);
+      border-radius:var(--radius2);
+      background:rgba(255,255,255,.02);
+      color:var(--muted);
+      line-height:1.6;
+    }
+    .footer{
+      padding:10px 14px;
+      border-top:1px solid var(--line);
+      color:var(--muted);
+      font-size:12px;
+      display:flex;
+      justify-content:space-between;
+      gap:10px;
+      flex-wrap:wrap;
+      background:rgba(0,0,0,.15);
+    }
+
+    .modalBackdrop{
+      position:fixed; inset:0;
+      background:rgba(0,0,0,.55);
+      display:none;
+      align-items:center;
+      justify-content:center;
+      padding:16px;
+      z-index:99;
+    }
+    .modal{
+      width:min(720px, 100%);
+      background:linear-gradient(180deg, rgba(255,255,255,.06), rgba(255,255,255,.03));
+      border:1px solid var(--line);
+      border-radius:18px;
+      box-shadow:var(--shadow);
+      overflow:hidden;
+    }
+    .modalHeader{
+      padding:12px 14px;
+      border-bottom:1px solid var(--line);
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      gap:10px;
+      background:rgba(0,0,0,.12);
+    }
+    .modalHeader h4{margin:0; font-size:14px}
+    .modalBody{padding:14px}
+    .modalBody .grid2{grid-template-columns:1fr 1fr}
+    .modalActions{
+      padding:12px 14px;
+      border-top:1px solid var(--line);
+      display:flex;
+      justify-content:flex-end;
+      gap:10px;
+      background:rgba(0,0,0,.12);
+    }
+
+    @media (max-width: 980px){
+      .app{grid-template-columns:1fr; height:auto; min-height:100vh}
+      .sidebar{order:2}
+      .main{order:1}
+    }
+
+    @media print{
+      body{background:#fff;color:#000}
+      .app{display:block; padding:0}
+      .sidebar, .tabs, .toolbar, .footer, .topbar .btn, .topbar select, .topbar input{display:none !important}
+      .card{box-shadow:none; border:none}
+      .content{padding:0}
+      table{border:1px solid #aaa}
+      thead th{position:static}
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+
+    <!-- Sidebar -->
+    <aside class="card sidebar">
+      <div class="sideHeader">
+        <div class="brand">
+          <h1>初期指導 標準化ツール（完全版）</h1>
+          <div class="badge" id="masterBadge">MASTER: 未読込</div>
+        </div>
+      </div>
+
+      <div class="sideBody">
+        <div class="row">
+          <button class="btn btnPrimary" id="btnAddClient">顧問先を追加</button>
+          <button class="btn" id="btnMaster">マスター設定</button>
+        </div>
+
+        <div class="hint">
+          初回は「マスター設定」から <b>初期指導_マスターチェックシート.json</b> を読み込んでください。<br/>
+          データはブラウザ内（localStorage）に保存されます。
+        </div>
+
+        <div class="divider"></div>
+
+        <div class="row">
+          <input class="input" id="clientSearch" placeholder="顧問先を検索（名称/コード）" />
+        </div>
+
+        <div class="clientList" id="clientList"></div>
+
+        <div class="divider"></div>
+
+        <div class="row">
+          <button class="btn" id="btnExportAll">全データ書き出し</button>
+          <button class="btn" id="btnImportAll">全データ取り込み</button>
+        </div>
+
+        <div class="row">
+          <button class="btn btnDanger" id="btnFactoryReset">初期化（全消去）</button>
+        </div>
+
+        <div class="hint" id="storageHint"></div>
+      </div>
+    </aside>
+
+    <!-- Main -->
+    <main class="card main">
+      <div class="topbar">
+        <div class="titleBox">
+          <h2 id="mainTitle">マスター未読込</h2>
+          <div class="subline" id="mainSub">
+            <span class="chip" id="clientChip">顧問先：未選択</span>
+            <span class="chip" id="saveChip">保存：—</span>
+            <span class="chip" id="progressChip">進捗：—</span>
+          </div>
+        </div>
+
+        <div class="row" style="max-width:520px; gap:10px; align-items:center">
+          <input class="input" id="globalSearch" placeholder="項目検索（本文/メモ）" />
+          <select class="select" id="statusFilter">
+            <option value="all">すべて</option>
+            <option value="todo">未着手</option>
+            <option value="doing">着手</option>
+            <option value="done">完了</option>
+            <option value="na">対象外</option>
+          </select>
+        </div>
+
+        <button class="btn" id="btnExportClient">顧問先データ書き出し</button>
+        <button class="btn" id="btnImportClient">顧問先データ取り込み</button>
+        <button class="btn" onclick="window.print()">印刷</button>
+      </div>
+
+      <div class="tabs" id="tabs"></div>
+
+      <div class="content" id="content">
+        <div class="emptyState" id="emptyState">
+          <b>マスターが未読込です。</b><br/>
+          左メニューの「マスター設定」から <b>初期指導_マスターチェックシート.json</b> を読み込んでください。<br/>
+          読み込み後、顧問先を追加して運用を開始できます。
+        </div>
+      </div>
+
+      <div class="footer">
+        <div>v1.0（ローカル運用 / JSONマスター）</div>
+        <div id="footerInfo">—</div>
+      </div>
+    </main>
+
+  </div>
+
+  <!-- Modal -->
+  <div class="modalBackdrop" id="modalBackdrop" role="dialog" aria-modal="true">
+    <div class="modal">
+      <div class="modalHeader">
+        <h4 id="modalTitle">—</h4>
+        <button class="btn btnSmall btnGhost" id="modalClose">閉じる</button>
+      </div>
+      <div class="modalBody" id="modalBody"></div>
+      <div class="modalActions" id="modalActions"></div>
+    </div>
+  </div>
+
+<script>
+/* =========================
+   Storage Keys
+========================= */
+const K = {
+  master: "onboarding_master_v1",
+  masterMeta: "onboarding_master_meta_v1",
+  clients: "onboarding_clients_v1",
+  currentClient: "onboarding_current_client_v1",
+  clientDataPrefix: "onboarding_client_data_v1_", // + clientId
+  allExportPrefix: "onboarding_export_bundle_v1"
+};
+
+/* =========================
+   Status
+========================= */
+const STATUS = {
+  todo: { label:"未着手", css:"sTodo" },
+  doing:{ label:"着手", css:"sDoing" },
+  done: { label:"完了", css:"sDone" },
+  na:   { label:"対象外", css:"sNa" }
+};
+
+/* =========================
+   Utilities
+========================= */
+const $ = (sel, root=document) => root.querySelector(sel);
+const $$ = (sel, root=document) => Array.from(root.querySelectorAll(sel));
+const nowISO = () => new Date().toISOString();
+const today = () => new Date().toISOString().slice(0,10);
+
+function uid(){
+  return "c_" + Math.random().toString(36).slice(2,10) + "_" + Date.now().toString(36);
+}
+function safeJsonParse(s, fallback=null){
+  try{ return JSON.parse(s); } catch(e){ return fallback; }
+}
+function downloadText(filename, text, mime="application/json"){
+  const blob = new Blob([text], {type:mime});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = filename;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  URL.revokeObjectURL(url);
+}
+function readFileAsText(file){
+  return new Promise((resolve,reject)=>{
+    const r = new FileReader();
+    r.onload = () => resolve(r.result);
+    r.onerror = () => reject(r.error);
+    r.readAsText(file, "utf-8");
+  });
+}
+function debounce(fn, ms=250){
+  let t=null;
+  return (...args)=>{
+    clearTimeout(t);
+    t=setTimeout(()=>fn(...args), ms);
+  };
+}
+function normalize(s){
+  return (s ?? "").toString().trim().toLowerCase();
+}
+function formatDT(iso){
+  if(!iso) return "—";
+  try{
+    const d = new Date(iso);
+    const pad = n => String(n).padStart(2,"0");
+    return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
+  }catch{ return iso; }
+}
+function storageUsageHint(){
+  // ざっくり合算（正確ではない）
+  let total = 0;
+  for(let i=0;i<localStorage.length;i++){
+    const k = localStorage.key(i);
+    const v = localStorage.getItem(k) || "";
+    total += (k.length + v.length);
+  }
+  const kb = (total/1024).toFixed(1);
+  return `localStorage使用量（概算）：${kb} KB`;
+}
+
+/* =========================
+   Master / Clients / Data
+========================= */
+let MASTER = null;           // {source_file, generated_at, sheets:[{sheet,title,items:[{row,section,text,note}]}]}
+let MASTER_META = null;      // {fingerprint, imported_at}
+let CLIENTS = [];            // [{id,name,code,createdAt}]
+let CURRENT_CLIENT_ID = null;
+let CURRENT_TAB = "summary"; // "summary" or sheet id like "⑮"
+let GLOBAL_SEARCH = "";
+let STATUS_FILTER = "all";
+let LAST_SAVED_AT = null;
+
+function loadMaster(){
+  MASTER = safeJsonParse(localStorage.getItem(K.master), null);
+  MASTER_META = safeJsonParse(localStorage.getItem(K.masterMeta), null);
+}
+function masterFingerprint(master){
+  if(!master || !master.sheets) return "none";
+  const counts = master.sheets.map(s => (s.items||[]).length).join(",");
+  return [
+    master.source_file || "",
+    master.generated_at || "",
+    master.sheets.length,
+    counts
+  ].join("|");
+}
+function saveMaster(master){
+  const meta = {
+    fingerprint: masterFingerprint(master),
+    imported_at: nowISO()
+  };
+  localStorage.setItem(K.master, JSON.stringify(master));
+  localStorage.setItem(K.masterMeta, JSON.stringify(meta));
+  loadMaster();
+}
+function loadClients(){
+  CLIENTS = safeJsonParse(localStorage.getItem(K.clients), []);
+  if(!Array.isArray(CLIENTS)) CLIENTS = [];
+  CURRENT_CLIENT_ID = localStorage.getItem(K.currentClient) || null;
+  if(CURRENT_CLIENT_ID && !CLIENTS.some(c=>c.id===CURRENT_CLIENT_ID)){
+    CURRENT_CLIENT_ID = null;
+    localStorage.removeItem(K.currentClient);
+  }
+}
+function saveClients(){
+  localStorage.setItem(K.clients, JSON.stringify(CLIENTS));
+}
+function setCurrentClient(id){
+  CURRENT_CLIENT_ID = id;
+  if(id) localStorage.setItem(K.currentClient, id);
+  else localStorage.removeItem(K.currentClient);
+}
+function getClient(){
+  return CLIENTS.find(c=>c.id===CURRENT_CLIENT_ID) || null;
+}
+function loadClientData(clientId){
+  if(!clientId) return null;
+  return safeJsonParse(localStorage.getItem(K.clientDataPrefix + clientId), null);
+}
+function saveClientData(clientId, data){
+  if(!clientId) return;
+  data.meta = data.meta || {};
+  data.meta.updatedAt = nowISO();
+  localStorage.setItem(K.clientDataPrefix + clientId, JSON.stringify(data));
+  LAST_SAVED_AT = data.meta.updatedAt;
+  renderHeader();
+  renderStorageHint();
+}
+function ensureClientData(clientId){
+  let d = loadClientData(clientId);
+  if(d) return d;
+  const c = CLIENTS.find(x=>x.id===clientId);
+  d = {
+    meta: {
+      clientId,
+      name: c?.name || "",
+      code: c?.code || "",
+      createdAt: nowISO(),
+      updatedAt: nowISO(),
+      masterFingerprint: MASTER_META?.fingerprint || masterFingerprint(MASTER)
+    },
+    items: {} // itemId -> {status,start,done,memo}
+  };
+  localStorage.setItem(K.clientDataPrefix + clientId, JSON.stringify(d));
+  LAST_SAVED_AT = d.meta.updatedAt;
+  return d;
+}
+
+/* =========================
+   Master helpers
+========================= */
+function ensureMasterLoaded(){
+  return MASTER && Array.isArray(MASTER.sheets) && MASTER.sheets.length>0;
+}
+function allSheetIds(){
+  return ensureMasterLoaded() ? MASTER.sheets.map(s=>s.sheet) : [];
+}
+function getSheet(sheetId){
+  return ensureMasterLoaded() ? MASTER.sheets.find(s=>s.sheet===sheetId) : null;
+}
+function itemId(sheetId, idx){
+  // マスター変更がない限り安定（sheet + index）
+  return `${sheetId}::${idx}`;
+}
+function isCheckItem(it){
+  return !it.note && !!(it.text && it.text.trim().length>0);
+}
+function groupBySection(items){
+  const map = new Map();
+  for(const it of items){
+    const key = (it.section ?? "").trim() || "（区分なし）";
+    if(!map.has(key)) map.set(key, []);
+    map.get(key).push(it);
+  }
+  return Array.from(map.entries()).map(([section, arr])=>({section, items:arr}));
+}
+
+/* =========================
+   Progress
+========================= */
+function getItemState(clientData, id){
+  const s = clientData.items[id] || null;
+  return s || {status:"todo", start:"", done:"", memo:""};
+}
+function setItemState(clientData, id, patch){
+  const cur = getItemState(clientData, id);
+  const next = {...cur, ...patch};
+  clientData.items[id] = next;
+}
+function sheetProgress(sheetId, clientData){
+  const sheet = getSheet(sheetId);
+  if(!sheet) return {done:0, total:0, na:0, pct:0};
+  const items = sheet.items || [];
+  let total=0, done=0, na=0;
+  items.forEach((it, idx)=>{
+    if(!isCheckItem(it)) return;
+    total++;
+    const st = getItemState(clientData, itemId(sheetId, idx)).status;
+    if(st==="na") na++;
+    else if(st==="done") done++;
+  });
+  const denom = Math.max(0, total - na);
+  const pct = denom===0 ? 0 : Math.round((done/denom)*100);
+  return {done,total,na,pct};
+}
+function overallProgress(clientData){
+  if(!ensureMasterLoaded()) return {done:0,total:0,na:0,pct:0};
+  let done=0,total=0,na=0;
+  for(const s of MASTER.sheets){
+    const p = sheetProgress(s.sheet, clientData);
+    done += p.done;
+    total += p.total;
+    na += p.na;
+  }
+  const denom = Math.max(0, total - na);
+  const pct = denom===0 ? 0 : Math.round((done/denom)*100);
+  return {done,total,na,pct};
+}
+
+/* =========================
+   Modal
+========================= */
+function openModal(title, bodyEl, actionsEls=[]){
+  $("#modalTitle").textContent = title;
+  const b = $("#modalBody");
+  b.innerHTML = "";
+  b.appendChild(bodyEl);
+  const a = $("#modalActions");
+  a.innerHTML = "";
+  actionsEls.forEach(x=>a.appendChild(x));
+  $("#modalBackdrop").style.display = "flex";
+}
+function closeModal(){
+  $("#modalBackdrop").style.display = "none";
+}
+$("#modalClose").addEventListener("click", closeModal);
+$("#modalBackdrop").addEventListener("click", (e)=>{
+  if(e.target.id==="modalBackdrop") closeModal();
+});
+
+/* =========================
+   Render Sidebar (Clients)
+========================= */
+function renderClients(){
+  const list = $("#clientList");
+  list.innerHTML = "";
+  const q = normalize($("#clientSearch").value);
+
+  const filtered = CLIENTS
+    .filter(c=>{
+      if(!q) return true;
+      return normalize(c.name).includes(q) || normalize(c.code).includes(q);
+    })
+    .sort((a,b)=> (a.name||"").localeCompare(b.name||"", "ja"));
+
+  if(filtered.length===0){
+    const d = document.createElement("div");
+    d.className = "emptyState";
+    d.innerHTML = "顧問先がありません。<br/>「顧問先を追加」から登録してください。";
+    list.appendChild(d);
+    return;
+  }
+
+  for(const c of filtered){
+    const item = document.createElement("div");
+    item.className = "clientItem" + (c.id===CURRENT_CLIENT_ID ? " active" : "");
+    item.addEventListener("click", ()=>{
+      setCurrentClient(c.id);
+      ensureClientData(c.id);
+      renderAll();
+    });
+
+    const meta = document.createElement("div");
+    meta.className = "clientMeta";
+
+    const name = document.createElement("p");
+    name.className = "clientName";
+    name.textContent = c.name || "（名称未設定）";
+
+    const sub = document.createElement("p");
+    sub.className = "clientSub";
+    const codeChip = document.createElement("span");
+    codeChip.className = "chip";
+    codeChip.textContent = c.code ? `コード：${c.code}` : "コード：—";
+    const createdChip = document.createElement("span");
+    createdChip.className = "chip";
+    createdChip.textContent = `登録：${(c.createdAt||"").slice(0,10) || "—"}`;
+
+    sub.appendChild(codeChip);
+    sub.appendChild(createdChip);
+
+    meta.appendChild(name);
+    meta.appendChild(sub);
+
+    const btns = document.createElement("div");
+    btns.style.display = "flex";
+    btns.style.gap = "8px";
+    btns.style.flex = "0 0 auto";
+
+    const edit = document.createElement("button");
+    edit.className = "btn btnSmall";
+    edit.textContent = "編集";
+    edit.addEventListener("click", (e)=>{
+      e.stopPropagation();
+      openClientModal("顧問先を編集", c);
+    });
+
+    const del = document.createElement("button");
+    del.className = "btn btnSmall btnDanger";
+    del.textContent = "削除";
+    del.addEventListener("click", (e)=>{
+      e.stopPropagation();
+      confirmDeleteClient(c);
+    });
+
+    btns.appendChild(edit);
+    btns.appendChild(del);
+
+    item.appendChild(meta);
+    item.appendChild(btns);
+    list.appendChild(item);
+  }
+}
+
+/* =========================
+   Client Modals
+========================= */
+function openClientModal(title, existing=null){
+  const wrap = document.createElement("div");
+  wrap.className = "grid2";
+
+  const left = document.createElement("div");
+  const right = document.createElement("div");
+
+  left.innerHTML = `
+    <div class="hint" style="margin-bottom:8px">
+      顧問先（または案件）単位でチェック進捗を保持します。<br/>
+      コードは任意ですが、同名顧問先がある場合の識別に有用です。
+    </div>
+    <label class="hint">顧問先名</label>
+    <input class="input" id="m_clientName" placeholder="例）株式会社◯◯" />
+    <div style="height:10px"></div>
+    <label class="hint">コード（任意）</label>
+    <input class="input" id="m_clientCode" placeholder="例）A-001" />
+  `;
+
+  right.innerHTML = `
+    <div class="panel">
+      <div class="hint">
+        運用上の推奨：<br/>
+        ・「導入支援/初期指導」案件は、顧問先名＋年度/期で分ける<br/>
+        ・担当者が複数の場合、メモ欄で引継ぎ情報を残す
+      </div>
+    </div>
+  `;
+
+  wrap.appendChild(left);
+  wrap.appendChild(right);
+
+  const nameEl = $("#m_clientName", left);
+  const codeEl = $("#m_clientCode", left);
+  nameEl.value = existing?.name || "";
+  codeEl.value = existing?.code || "";
+
+  const btnCancel = document.createElement("button");
+  btnCancel.className = "btn";
+  btnCancel.textContent = "キャンセル";
+  btnCancel.onclick = closeModal;
+
+  const btnOk = document.createElement("button");
+  btnOk.className = "btn btnPrimary";
+  btnOk.textContent = existing ? "更新" : "追加";
+  btnOk.onclick = ()=>{
+    const name = nameEl.value.trim();
+    const code = codeEl.value.trim();
+    if(!name){
+      alert("顧問先名を入力してください。");
+      return;
+    }
+    if(existing){
+      existing.name = name;
+      existing.code = code;
+      saveClients();
+      // clientData側のmetaも同期
+      const d = ensureClientData(existing.id);
+      d.meta.name = name;
+      d.meta.code = code;
+      saveClientData(existing.id, d);
+    }else{
+      const id = uid();
+      CLIENTS.push({id, name, code, createdAt: nowISO()});
+      saveClients();
+      setCurrentClient(id);
+      ensureClientData(id);
+    }
+    closeModal();
+    renderAll();
+  };
+
+  openModal(title, wrap, [btnCancel, btnOk]);
+}
+
+function confirmDeleteClient(c){
+  const body = document.createElement("div");
+  body.innerHTML = `
+    <div class="hint" style="line-height:1.7">
+      次の顧問先（案件）を削除します。<br/>
+      <b>${escapeHtml(c.name || "")}</b>（${escapeHtml(c.code || "コードなし")}）<br/><br/>
+      削除すると、この顧問先のチェック進捗（localStorage）も削除されます。復元はできません。
+    </div>
+  `;
+  const btnCancel = document.createElement("button");
+  btnCancel.className = "btn";
+  btnCancel.textContent = "キャンセル";
+  btnCancel.onclick = closeModal;
+
+  const btnOk = document.createElement("button");
+  btnOk.className = "btn btnDanger";
+  btnOk.textContent = "削除する";
+  btnOk.onclick = ()=>{
+    // remove client
+    CLIENTS = CLIENTS.filter(x=>x.id!==c.id);
+    saveClients();
+    localStorage.removeItem(K.clientDataPrefix + c.id);
+    if(CURRENT_CLIENT_ID===c.id) setCurrentClient(null);
+    closeModal();
+    renderAll();
+  };
+
+  openModal("削除確認", body, [btnCancel, btnOk]);
+}
+
+/* =========================
+   Master Modal
+========================= */
+function openMasterModal(){
+  const body = document.createElement("div");
+  body.innerHTML = `
+    <div class="panel" style="margin-bottom:12px">
+      <div class="hint">
+        <b>マスターJSON</b>（チェック項目定義）を取り込みます。<br/>
+        取り込み後はブラウザに保存され、オフラインでも利用できます。<br/>
+        ※ファイル名例：<b>初期指導_マスターチェックシート.json</b>
+      </div>
+    </div>
+
+    <div class="grid2">
+      <div>
+        <label class="hint">マスターJSONを読み込む</label>
+        <input class="input" type="file" id="masterFile" accept=".json,application/json" />
+        <div style="height:10px"></div>
+        <button class="btn btnPrimary" id="btnLoadMaster">読み込み</button>
+      </div>
+      <div>
+        <label class="hint">現在のマスター情報</label>
+        <div class="panel" id="masterInfo"></div>
+        <div style="height:10px"></div>
+        <div class="row">
+          <button class="btn" id="btnExportMaster">マスターを書き出し</button>
+          <button class="btn btnDanger" id="btnClearMaster">マスターを削除</button>
+        </div>
+      </div>
+    </div>
+  `;
+
+  const info = $("#masterInfo", body);
+  const fp = MASTER_META?.fingerprint || "—";
+  const imported = MASTER_META?.imported_at ? formatDT(MASTER_META.imported_at) : "—";
+  const src = MASTER?.source_file || "—";
+  const gen = MASTER?.generated_at ? formatDT(MASTER.generated_at) : "—";
+  const sheets = MASTER?.sheets?.length ?? 0;
+
+  info.innerHTML = `
+    <div class="hint" style="line-height:1.6">
+      Source: <b>${escapeHtml(src)}</b><br/>
+      Generated: ${escapeHtml(gen)}<br/>
+      Imported: ${escapeHtml(imported)}<br/>
+      Sheets: <b>${sheets}</b><br/>
+      Fingerprint: <span class="chip" style="margin-top:6px; display:inline-flex">${escapeHtml(fp.slice(0,80))}${fp.length>80?"…":""}</span>
+    </div>
+  `;
+
+  $("#btnLoadMaster", body).onclick = async ()=>{
+    const f = $("#masterFile", body).files?.[0];
+    if(!f){
+      alert("マスターJSONファイルを選択してください。");
+      return;
+    }
+    const text = await readFileAsText(f);
+    const obj = safeJsonParse(text, null);
+    if(!obj || !obj.sheets){
+      alert("JSON形式が不正です（sheets が見つかりません）。");
+      return;
+    }
+    saveMaster(obj);
+    closeModal();
+    renderAll();
+    alert("マスターを読み込みました。");
+  };
+
+  $("#btnExportMaster", body).onclick = ()=>{
+    if(!ensureMasterLoaded()){
+      alert("マスターが未読込です。");
+      return;
+    }
+    const fn = `初期指導_マスター_${new Date().toISOString().slice(0,10)}.json`;
+    downloadText(fn, JSON.stringify(MASTER, null, 2));
+  };
+
+  $("#btnClearMaster", body).onclick = ()=>{
+    if(!confirm("マスターを削除します。顧問先データは残りますが、表示にマスターが必要です。削除しますか？")) return;
+    localStorage.removeItem(K.master);
+    localStorage.removeItem(K.masterMeta);
+    loadMaster();
+    closeModal();
+    renderAll();
+  };
+
+  const btnClose = document.createElement("button");
+  btnClose.className = "btn";
+  btnClose.textContent = "閉じる";
+  btnClose.onclick = closeModal;
+
+  openModal("マスター設定", body, [btnClose]);
+}
+
+/* =========================
+   Tabs / Content Rendering
+========================= */
+function renderTabs(){
+  const tabs = $("#tabs");
+  tabs.innerHTML = "";
+
+  if(!ensureMasterLoaded()){
+    tabs.style.display = "none";
+    return;
+  }
+  tabs.style.display = "flex";
+
+  const addTab = (id, label)=>{
+    const t = document.createElement("div");
+    t.className = "tab" + (CURRENT_TAB===id ? " active" : "");
+    t.textContent = label;
+    t.onclick = ()=>{
+      CURRENT_TAB = id;
+      renderMain();
+    };
+    tabs.appendChild(t);
+  };
+
+  addTab("summary", "概要");
+  for(const s of MASTER.sheets){
+    addTab(s.sheet, s.sheet);
+  }
+}
+
+function renderHeader(){
+  const masterOk = ensureMasterLoaded();
+  const c = getClient();
+
+  $("#masterBadge").textContent = masterOk ? "MASTER: 読込済" : "MASTER: 未読込";
+  $("#mainTitle").textContent = masterOk ? "初期指導チェック（標準化）" : "マスター未読込";
+  $("#clientChip").textContent = c ? `顧問先：${c.name}${c.code ? " / "+c.code : ""}` : "顧問先：未選択";
+  $("#saveChip").textContent = LAST_SAVED_AT ? `保存：${formatDT(LAST_SAVED_AT)}` : "保存：—";
+
+  if(c && masterOk){
+    const d = ensureClientData(c.id);
+    const p = overallProgress(d);
+    $("#progressChip").textContent = `進捗：${p.pct}%（完了 ${p.done} / 対象 ${Math.max(0,p.total-p.na)}）`;
+  }else{
+    $("#progressChip").textContent = "進捗：—";
+  }
+
+  const fi = [];
+  if(MASTER?.source_file) fi.push(`Source: ${MASTER.source_file}`);
+  if(MASTER_META?.imported_at) fi.push(`Imported: ${formatDT(MASTER_META.imported_at)}`);
+  $("#footerInfo").textContent = fi.length ? fi.join(" / ") : "—";
+}
+
+function renderMain(){
+  const content = $("#content");
+  content.innerHTML = "";
+
+  if(!ensureMasterLoaded()){
+    $("#emptyState").style.display = "block";
+    return;
+  }
+  $("#emptyState").style.display = "none";
+
+  const c = getClient();
+  if(!c){
+    const d = document.createElement("div");
+    d.className = "emptyState";
+    d.innerHTML = `
+      <b>顧問先が未選択です。</b><br/>
+      左のリストから顧問先を選択するか、「顧問先を追加」してください。
+    `;
+    content.appendChild(d);
+    return;
+  }
+
+  const clientData = ensureClientData(c.id);
+
+  GLOBAL_SEARCH = normalize($("#globalSearch").value);
+  STATUS_FILTER = $("#statusFilter").value;
+
+  if(CURRENT_TAB==="summary"){
+    content.appendChild(renderSummary(clientData));
+  }else{
+    const sheet = getSheet(CURRENT_TAB);
+    if(!sheet){
+      const d = document.createElement("div");
+      d.className = "emptyState";
+      d.textContent = "シートが見つかりません（マスター不整合）。";
+      content.appendChild(d);
+      return;
+    }
+    content.appendChild(renderSheet(sheet, clientData));
+  }
+}
+
+function renderSummary(clientData){
+  const wrap = document.createElement("div");
+  wrap.style.display = "flex";
+  wrap.style.flexDirection = "column";
+  wrap.style.gap = "12px";
+
+  const ov = overallProgress(clientData);
+
+  const top = document.createElement("div");
+  top.className = "panel";
+
+  top.innerHTML = `
+    <div class="grid3">
+      <div class="kpi">
+        <p class="label">全体進捗</p>
+        <p class="value">${ov.pct}%</p>
+        <div class="progressBar"><div class="progressFill" style="width:${ov.pct}%"></div></div>
+        <p class="sub">完了 ${ov.done} / 対象 ${Math.max(0, ov.total-ov.na)}（対象外 ${ov.na}）</p>
+      </div>
+      <div class="kpi">
+        <p class="label">マスター</p>
+        <p class="value">${MASTER.sheets.length}</p>
+        <p class="sub">シート数（①〜㉒）</p>
+      </div>
+      <div class="kpi">
+        <p class="label">最終更新</p>
+        <p class="value" style="font-size:16px">${formatDT(clientData.meta?.updatedAt || "")}</p>
+        <p class="sub">顧問先データ</p>
+      </div>
+    </div>
+
+    <div class="toolbar">
+      <button class="btn btnSmall" id="btnJumpDoing">着手中だけ見る</button>
+      <button class="btn btnSmall" id="btnJumpTodo">未着手だけ見る</button>
+      <button class="btn btnSmall" id="btnJumpDone">完了だけ見る</button>
+      <button class="btn btnSmall" id="btnClearFilters">フィルタ解除</button>
+      <span class="hint" style="margin-left:auto">概要は“シート別”の進捗を一覧表示します。</span>
+    </div>
+  `;
+
+  wrap.appendChild(top);
+
+  const table = document.createElement("table");
+  table.innerHTML = `
+    <thead>
+      <tr>
+        <th style="width:90px">シート</th>
+        <th>タイトル</th>
+        <th style="width:120px">進捗</th>
+        <th style="width:120px">完了/対象</th>
+        <th style="width:140px">対象外</th>
+        <th style="width:120px">操作</th>
+      </tr>
+    </thead>
+    <tbody></tbody>
+  `;
+  const tb = $("tbody", table);
+
+  for(const s of MASTER.sheets){
+    const p = sheetProgress(s.sheet, clientData);
+    const tr = document.createElement("tr");
+
+    tr.innerHTML = `
+      <td><span class="chip">${escapeHtml(s.sheet)}</span></td>
+      <td style="font-weight:800">${escapeHtml(s.title || "")}</td>
+      <td>
+        <div class="progressBar"><div class="progressFill" style="width:${p.pct}%"></div></div>
+        <div class="hint" style="margin-top:6px">${p.pct}%</div>
+      </td>
+      <td class="hint" style="font-weight:800">${p.done} / ${Math.max(0,p.total-p.na)}</td>
+      <td class="hint">${p.na}</td>
+      <td><button class="btn btnSmall btnPrimary">開く</button></td>
+    `;
+
+    $("button", tr).onclick = ()=>{
+      CURRENT_TAB = s.sheet;
+      renderTabs();
+      renderMain();
+    };
+
+    tb.appendChild(tr);
+  }
+
+  wrap.appendChild(table);
+
+  // toolbar actions
+  $("#btnJumpDoing", top).onclick = ()=>{
+    $("#statusFilter").value = "doing";
+    $("#globalSearch").value = "";
+    renderMain();
+  };
+  $("#btnJumpTodo", top).onclick = ()=>{
+    $("#statusFilter").value = "todo";
+    $("#globalSearch").value = "";
+    renderMain();
+  };
+  $("#btnJumpDone", top).onclick = ()=>{
+    $("#statusFilter").value = "done";
+    $("#globalSearch").value = "";
+    renderMain();
+  };
+  $("#btnClearFilters", top).onclick = ()=>{
+    $("#statusFilter").value = "all";
+    $("#globalSearch").value = "";
+    renderMain();
+  };
+
+  return wrap;
+}
+
+function renderSheet(sheet, clientData){
+  const wrap = document.createElement("div");
+  wrap.style.display = "flex";
+  wrap.style.flexDirection = "column";
+  wrap.style.gap = "12px";
+
+  const p = sheetProgress(sheet.sheet, clientData);
+
+  // Header
+  const header = document.createElement("div");
+  header.className = "panel";
+
+  header.innerHTML = `
+    <div class="sheetHeader">
+      <div style="min-width:0; flex:1">
+        <h3>${escapeHtml(sheet.sheet)}　${escapeHtml(sheet.title || "")}</h3>
+        <div class="meta">
+          <span class="chip">進捗 ${p.pct}%</span>
+          <span class="chip">完了 ${p.done} / 対象 ${Math.max(0,p.total-p.na)}</span>
+          <span class="chip">対象外 ${p.na}</span>
+          <span class="chip">Ref: ${escapeHtml(sheet.sheet)}（元Excelシート）</span>
+        </div>
+      </div>
+      <div style="min-width:260px; flex:0 0 auto">
+        <div class="progressBar"><div class="progressFill" style="width:${p.pct}%"></div></div>
+        <div class="toolbar" style="margin-top:10px">
+          <button class="btn btnSmall" id="btnAllTodo">全て未着手</button>
+          <button class="btn btnSmall" id="btnAllDone">全て完了</button>
+          <button class="btn btnSmall" id="btnAllNa">全て対象外</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="toolbar">
+      <span class="hint">
+        表示フィルタ：${STATUS_FILTER==="all" ? "すべて" : STATUS[STATUS_FILTER]?.label || STATUS_FILTER}
+        ${GLOBAL_SEARCH ? ` / 検索「${escapeHtml(GLOBAL_SEARCH)}」` : ""}
+      </span>
+      <span class="hint" style="margin-left:auto">
+        操作の自動補完：着手にすると着手日、完了にすると完了日が未入力なら自動設定されます。
+      </span>
+    </div>
+  `;
+
+  wrap.appendChild(header);
+
+  // Table per sections
+  const sections = groupBySection(sheet.items || []);
+  for(const sec of sections){
+    const {secDone, secTotal, secNa, secPct} = sectionProgress(sheet.sheet, sec, clientData);
+
+    const secHead = document.createElement("div");
+    secHead.className = "sectionHeader";
+    secHead.innerHTML = `
+      <div class="left">
+        <p class="secTitle">${escapeHtml(sec.section)}</p>
+        <p class="secMeta">
+          <span class="chip">進捗 ${secPct}%</span>
+          <span class="chip">完了 ${secDone} / 対象 ${Math.max(0, secTotal-secNa)}</span>
+          <span class="chip">対象外 ${secNa}</span>
+        </p>
+      </div>
+      <div class="right">
+        <button class="btn btnSmall" data-act="secDone">この区分を完了</button>
+        <button class="btn btnSmall" data-act="secTodo">この区分を未着手</button>
+        <button class="btn btnSmall" data-act="secNa">この区分を対象外</button>
+      </div>
+    `;
+    wrap.appendChild(secHead);
+
+    const table = document.createElement("table");
+    table.innerHTML = `
+      <thead>
+        <tr>
+          <th class="colStatus">ステータス</th>
+          <th class="colDate">着手日</th>
+          <th class="colDate">完了日</th>
+          <th>チェック項目</th>
+          <th class="colMemo">メモ</th>
+          <th class="colRef">Ref</th>
+        </tr>
+      </thead>
+      <tbody></tbody>
+    `;
+    const tb = $("tbody", table);
+
+    sec.items.forEach((it, idxInSection)=>{
+      const idx = (sheet.items || []).indexOf(it);
+      const id = itemId(sheet.sheet, idx);
+
+      // note rows
+      if(it.note){
+        if(!(it.text || "").trim()) return; // 空ノートは非表示
+        const tr = document.createElement("tr");
+        tr.className = "noteRow";
+        tr.innerHTML = `
+          <td colspan="6">
+            <span class="noteBadge">NOTE</span>
+            ${escapeHtml(it.text)}
+            <span class="hint" style="margin-left:10px">（${escapeHtml(sheet.sheet)} / 行 ${it.row}）</span>
+          </td>
+        `;
+        tb.appendChild(tr);
+        return;
+      }
+
+      // check items
+      if(!isCheckItem(it)) return;
+
+      // filtering
+      const st = getItemState(clientData, id);
+      const text = (it.text || "");
+      const memo = (st.memo || "");
+
+      if(STATUS_FILTER !== "all" && st.status !== STATUS_FILTER) return;
+      if(GLOBAL_SEARCH){
+        const hay = normalize(text + " " + memo);
+        if(!hay.includes(GLOBAL_SEARCH)) return;
+      }
+
+      const tr = document.createElement("tr");
+      tr.innerHTML = `
+        <td class="colStatus">
+          <select class="miniSelect" data-field="status">
+            <option value="todo">未着手</option>
+            <option value="doing">着手</option>
+            <option value="done">完了</option>
+            <option value="na">対象外</option>
+          </select>
+          <div style="margin-top:8px">
+            <span class="statusChip ${STATUS[st.status]?.css || "sTodo"}">${STATUS[st.status]?.label || "未着手"}</span>
+          </div>
+        </td>
+        <td class="colDate"><input class="miniInput" type="date" data-field="start" /></td>
+        <td class="colDate"><input class="miniInput" type="date" data-field="done" /></td>
+        <td style="font-weight:800; line-height:1.45">${escapeHtml(text)}</td>
+        <td class="colMemo"><textarea class="miniTextarea" data-field="memo" placeholder="引継ぎ、判断根拠、URL、注意点など"></textarea></td>
+        <td class="colRef"><span class="chip">${escapeHtml(sheet.sheet)}:${it.row}</span></td>
+      `;
+
+      const sel = $("select[data-field='status']", tr);
+      const inpStart = $("input[data-field='start']", tr);
+      const inpDone  = $("input[data-field='done']", tr);
+      const taMemo   = $("textarea[data-field='memo']", tr);
+
+      sel.value = st.status || "todo";
+      inpStart.value = st.start || "";
+      inpDone.value  = st.done || "";
+      taMemo.value   = st.memo || "";
+
+      const onChange = ()=>{
+        const nextStatus = sel.value;
+
+        // auto fill dates
+        const patch = {
+          status: nextStatus,
+          start: inpStart.value,
+          done: inpDone.value,
+          memo: taMemo.value
+        };
+        if(nextStatus==="doing" && !patch.start) patch.start = today();
+        if(nextStatus==="done" && !patch.done) patch.done = today();
+
+        // apply auto changes to UI
+        if(patch.start !== inpStart.value) inpStart.value = patch.start;
+        if(patch.done  !== inpDone.value)  inpDone.value  = patch.done;
+
+        setItemState(clientData, id, patch);
+        saveClientData(CURRENT_CLIENT_ID, clientData);
+
+        // rerender to refresh chips/progress
+        renderMain();
+        renderHeader();
+        renderTabs();
+      };
+
+      sel.addEventListener("change", onChange);
+      inpStart.addEventListener("change", onChange);
+      inpDone.addEventListener("change", onChange);
+      taMemo.addEventListener("input", debounce(onChange, 300));
+
+      tb.appendChild(tr);
+    });
+
+    // if empty after filtering
+    if(tb.children.length===0){
+      const tr = document.createElement("tr");
+      tr.innerHTML = `
+        <td colspan="6" class="hint">
+          表示対象がありません（フィルタ/検索で絞り込み中の可能性があります）。
+        </td>
+      `;
+      tb.appendChild(tr);
+    }
+
+    wrap.appendChild(table);
+
+    // section bulk actions
+    $$(".sectionHeader .right button", wrap).forEach(btn=>{
+      if(btn._bound) return;
+      btn._bound = true;
+      btn.onclick = ()=>{
+        const act = btn.getAttribute("data-act");
+        let status = null;
+        if(act==="secDone") status = "done";
+        if(act==="secTodo") status = "todo";
+        if(act==="secNa") status = "na";
+        if(!status) return;
+
+        const items = sec.items || [];
+        items.forEach((it)=>{
+          if(!isCheckItem(it)) return;
+          const idx = (sheet.items || []).indexOf(it);
+          const id = itemId(sheet.sheet, idx);
+          const cur = getItemState(clientData, id);
+          const patch = {status};
+          if(status==="doing" && !cur.start) patch.start = today();
+          if(status==="done" && !cur.done)  patch.done  = today();
+          setItemState(clientData, id, patch);
+        });
+        saveClientData(CURRENT_CLIENT_ID, clientData);
+        renderAll();
+      };
+    });
+  }
+
+  // sheet bulk actions
+  $("#btnAllTodo", header).onclick = ()=> bulkSheet(sheet.sheet, clientData, "todo");
+  $("#btnAllDone", header).onclick = ()=> bulkSheet(sheet.sheet, clientData, "done");
+  $("#btnAllNa", header).onclick = ()=> bulkSheet(sheet.sheet, clientData, "na");
+
+  return wrap;
+}
+
+function sectionProgress(sheetId, sectionObj, clientData){
+  let secTotal=0, secDone=0, secNa=0;
+  (sectionObj.items||[]).forEach((it)=>{
+    if(!isCheckItem(it)) return;
+    secTotal++;
+    const idx = (getSheet(sheetId).items||[]).indexOf(it);
+    const st = getItemState(clientData, itemId(sheetId, idx)).status;
+    if(st==="na") secNa++;
+    else if(st==="done") secDone++;
+  });
+  const denom = Math.max(0, secTotal-secNa);
+  const secPct = denom===0 ? 0 : Math.round((secDone/denom)*100);
+  return {secTotal, secDone, secNa, secPct};
+}
+
+function bulkSheet(sheetId, clientData, status){
+  const sheet = getSheet(sheetId);
+  if(!sheet) return;
+  if(!confirm(`シート ${sheetId} の対象項目を「${STATUS[status].label}」に一括変更します。よろしいですか？`)) return;
+
+  (sheet.items||[]).forEach((it, idx)=>{
+    if(!isCheckItem(it)) return;
+    const id = itemId(sheetId, idx);
+    const cur = getItemState(clientData, id);
+    const patch = {status};
+    if(status==="doing" && !cur.start) patch.start = today();
+    if(status==="done" && !cur.done)  patch.done  = today();
+    setItemState(clientData, id, patch);
+  });
+
+  saveClientData(CURRENT_CLIENT_ID, clientData);
+  renderAll();
+}
+
+/* =========================
+   Export / Import
+========================= */
+function exportClient(){
+  const c = getClient();
+  if(!c){
+    alert("顧問先を選択してください。");
+    return;
+  }
+  const d = ensureClientData(c.id);
+  const payload = {
+    export_version: "v1",
+    exported_at: nowISO(),
+    master_fingerprint: MASTER_META?.fingerprint || masterFingerprint(MASTER),
+    client: c,
+    clientData: d
+  };
+  const fn = `初期指導_顧問先データ_${sanitizeFilename(c.name)}_${new Date().toISOString().slice(0,10)}.json`;
+  downloadText(fn, JSON.stringify(payload, null, 2));
+}
+
+async function importClient(){
+  if(!ensureMasterLoaded()){
+    alert("先にマスターを読み込んでください。");
+    return;
+  }
+
+  const inp = document.createElement("input");
+  inp.type="file"; inp.accept=".json,application/json";
+  inp.onchange = async ()=>{
+    const f = inp.files?.[0];
+    if(!f) return;
+    const text = await readFileAsText(f);
+    const obj = safeJsonParse(text, null);
+    if(!obj || !obj.client || !obj.clientData){
+      alert("ファイル形式が不正です（client/clientData が見つかりません）。");
+      return;
+    }
+
+    // upsert client
+    const incoming = obj.client;
+    let c = CLIENTS.find(x=>x.id===incoming.id);
+    if(!c){
+      // 新規IDの場合でも取り込む（重複回避のため、同名コードがあればそれに紐づける）
+      const byKey = CLIENTS.find(x=>x.name===incoming.name && x.code===incoming.code);
+      if(byKey){
+        c = byKey;
+      }else{
+        c = {id: incoming.id || uid(), name: incoming.name, code: incoming.code || "", createdAt: incoming.createdAt || nowISO()};
+        CLIENTS.push(c);
+      }
+    }else{
+      c.name = incoming.name || c.name;
+      c.code = incoming.code || c.code;
+    }
+    saveClients();
+
+    // save client data under chosen client id
+    const id = c.id;
+    const d = obj.clientData;
+    d.meta = d.meta || {};
+    d.meta.clientId = id;
+    d.meta.name = c.name;
+    d.meta.code = c.code;
+    d.meta.importedAt = nowISO();
+
+    localStorage.setItem(K.clientDataPrefix + id, JSON.stringify(d));
+    setCurrentClient(id);
+
+    alert("顧問先データを取り込みました。");
+    renderAll();
+  };
+  inp.click();
+}
+
+function exportAll(){
+  // master + clients + all clientData
+  const bundle = {
+    export_version: "v1",
+    exported_at: nowISO(),
+    master: MASTER || null,
+    master_meta: MASTER_META || null,
+    clients: CLIENTS || [],
+    clientData: {}
+  };
+  for(const c of CLIENTS){
+    const d = safeJsonParse(localStorage.getItem(K.clientDataPrefix + c.id), null);
+    if(d) bundle.clientData[c.id] = d;
+  }
+  const fn = `初期指導_全データ_${new Date().toISOString().slice(0,10)}.json`;
+  downloadText(fn, JSON.stringify(bundle, null, 2));
+}
+
+async function importAll(){
+  const inp = document.createElement("input");
+  inp.type="file"; inp.accept=".json,application/json";
+  inp.onchange = async ()=>{
+    const f = inp.files?.[0]; if(!f) return;
+    const text = await readFileAsText(f);
+    const obj = safeJsonParse(text, null);
+    if(!obj || !("clients" in obj) || !("clientData" in obj)){
+      alert("ファイル形式が不正です（clients/clientData が見つかりません）。");
+      return;
+    }
+    if(!confirm("全データを取り込みます。現在のデータに上書きされる可能性があります。続行しますか？")) return;
+
+    // master
+    if(obj.master && obj.master.sheets){
+      saveMaster(obj.master);
+    }
+    // clients
+    if(Array.isArray(obj.clients)){
+      CLIENTS = obj.clients;
+      saveClients();
+    }
+    // clientData
+    if(obj.clientData && typeof obj.clientData==="object"){
+      for(const [cid, data] of Object.entries(obj.clientData)){
+        localStorage.setItem(K.clientDataPrefix + cid, JSON.stringify(data));
+      }
+    }
+    // current
+    if(obj.clients?.[0]){
+      setCurrentClient(obj.clients[0].id);
+    }
+    alert("全データを取り込みました。");
+    renderAll();
+  };
+  inp.click();
+}
+
+/* =========================
+   Safety / Reset
+========================= */
+function factoryReset(){
+  if(!confirm("localStorage内の本ツール関連データを全て削除します。よろしいですか？")) return;
+  // remove only keys with our prefixes
+  const keys = [];
+  for(let i=0;i<localStorage.length;i++){
+    const k = localStorage.key(i);
+    if(!k) continue;
+    if(k.startsWith("onboarding_")) keys.push(k);
+  }
+  keys.forEach(k=>localStorage.removeItem(k));
+  MASTER=null; MASTER_META=null; CLIENTS=[]; CURRENT_CLIENT_ID=null; CURRENT_TAB="summary"; LAST_SAVED_AT=null;
+  loadMaster(); loadClients();
+  renderAll();
+}
+
+/* =========================
+   Escape / Filename
+========================= */
+function escapeHtml(s){
+  return (s??"").toString()
+    .replaceAll("&","&amp;")
+    .replaceAll("<","&lt;")
+    .replaceAll(">","&gt;")
+    .replaceAll('"',"&quot;")
+    .replaceAll("'","&#39;");
+}
+function sanitizeFilename(s){
+  return (s??"").toString().replace(/[\\\/:*?"<>|]/g, "_").slice(0,40);
+}
+
+/* =========================
+   Wiring
+========================= */
+function renderStorageHint(){
+  $("#storageHint").textContent = storageUsageHint();
+}
+function renderAll(){
+  loadMaster();
+  loadClients();
+  renderHeader();
+  renderTabs();
+  renderClients();
+  renderMain();
+  renderStorageHint();
+}
+const debouncedRenderMain = debounce(renderMain, 80);
+
+$("#btnAddClient").addEventListener("click", ()=>{
+  openClientModal("顧問先を追加", null);
+});
+$("#btnMaster").addEventListener("click", openMasterModal);
+
+$("#clientSearch").addEventListener("input", renderClients);
+
+$("#globalSearch").addEventListener("input", debouncedRenderMain);
+$("#statusFilter").addEventListener("change", renderMain);
+
+$("#btnExportClient").addEventListener("click", exportClient);
+$("#btnImportClient").addEventListener("click", importClient);
+
+$("#btnExportAll").addEventListener("click", ()=>{
+  if(!confirm("全データを書き出します（マスター＋顧問先＋進捗）。よろしいですか？")) return;
+  exportAll();
+});
+$("#btnImportAll").addEventListener("click", importAll);
+
+$("#btnFactoryReset").addEventListener("click", factoryReset);
+
+/* =========================
+   Boot
+========================= */
+(function init(){
+  loadMaster();
+  loadClients();
+
+  // 初回にマスター未読込なら summary 固定
+  if(!ensureMasterLoaded()){
+    CURRENT_TAB = "summary";
+  }else{
+    // タブ初期
+    if(!CURRENT_TAB || (CURRENT_TAB!=="summary" && !allSheetIds().includes(CURRENT_TAB))){
+      CURRENT_TAB = "summary";
+    }
+  }
+
+  // current client data timestamp
+  const c = getClient();
+  if(c){
+    const d = ensureClientData(c.id);
+    LAST_SAVED_AT = d.meta?.updatedAt || null;
+  }
+
+  renderAll();
+})();
+</script>
+</body>
+</html>
